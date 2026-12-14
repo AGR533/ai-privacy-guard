@@ -2,7 +2,10 @@
 venv/
 __pycache__/
 *.pyc
+*.egg-info/
+.pytest_cache/
 .env
 .DS_Store
+logs/*.jsonl
 report.json
 *.log

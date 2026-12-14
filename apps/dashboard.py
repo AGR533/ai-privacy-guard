@@ -1,11 +1,10 @@
-"""Demo dashboard. Run:  streamlit run dashboard.py"""
+"""Demo dashboard. Run from the repo root:  streamlit run apps/dashboard.py"""
 import os
 
 import pandas as pd
 import streamlit as st
 
-import audit
-import gateway
+from privacy_guard import audit, engine, gateway
 
 st.set_page_config(page_title="AI Privacy Guard", layout="wide")
 st.title("AI Privacy Guard: data gateway demo")
@@ -53,5 +52,4 @@ else:
     st.caption("No requests yet.")
 
 with st.expander("Company policy (policy.json)"):
-    import engine
     st.json(engine.load_policy())

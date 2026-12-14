@@ -1,10 +1,6 @@
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import engine  # noqa: E402
-import gateway  # noqa: E402
-from vault import Vault  # noqa: E402
+from privacy_guard import engine
+from privacy_guard import gateway
+from privacy_guard.vault import Vault
 
 
 def test_safe_prompt_is_allowed():

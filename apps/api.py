@@ -1,6 +1,6 @@
 """HTTP API for the gateway.
 
-Run:  uvicorn api:app --reload
+Run from the repo root:  uvicorn apps.api:app --reload
 Docs: http://localhost:8000/docs
 
 POST /check  -> decision and the protected text only (nothing sent to an AI)
@@ -10,9 +10,7 @@ GET  /audit  -> audit log (no prompt text, no real values)
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-import audit
-import engine
-import gateway
+from privacy_guard import audit, engine, gateway
 
 app = FastAPI(title="AI Privacy Guard gateway", version="0.2.0")
 

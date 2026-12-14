@@ -4,7 +4,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-AUDIT_FILE = Path(__file__).with_name("audit.jsonl")
+AUDIT_FILE = Path(__file__).resolve().parents[2] / "logs" / "audit.jsonl"
 
 
 def record(prompt: str, result: dict, user: str = "demo-user",
@@ -20,6 +20,7 @@ def record(prompt: str, result: dict, user: str = "demo-user",
         # A fingerprint lets you spot repeats without keeping the sensitive text.
         "prompt_hash": hashlib.sha256(prompt.encode()).hexdigest()[:16],
     }
+    AUDIT_FILE.parent.mkdir(exist_ok=True)
     with AUDIT_FILE.open("a") as f:
         f.write(json.dumps(entry) + "\n")
     return entry

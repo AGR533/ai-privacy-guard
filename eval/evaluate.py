@@ -1,16 +1,14 @@
 """Measure how often the gateway makes the right decision on labelled synthetic prompts.
 
 Labels: ALLOW (safe), PROTECT (must be tokenized or redacted), BLOCK (must not leave).
-Run from the track-b-data-gateway folder:  python eval/evaluate.py
+Run from the repo root:  python eval/evaluate.py
 Add more rows to eval/prompts.jsonl to make the test stronger (goal: 100+).
 """
 import json
-import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import engine  # noqa: E402
+from privacy_guard import engine
 
 GROUP = {"ALLOW": "ALLOW", "TOKENIZE": "PROTECT", "REDACT": "PROTECT", "BLOCK": "BLOCK"}
 rows = [json.loads(l) for l in Path(__file__).with_name("prompts.jsonl").read_text().splitlines() if l.strip()]

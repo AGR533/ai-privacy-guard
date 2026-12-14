@@ -1,9 +1,2 @@
-httpx
-anthropic
-presidio-analyzer
-presidio-anonymizer
-fastapi
-uvicorn
-streamlit
-pandas
-pytest
+# Installs the gateway package and its dependencies (see pyproject.toml).
+-e .[dev]

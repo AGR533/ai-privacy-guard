@@ -5,7 +5,7 @@ answer, so the demo works offline and costs nothing.
 """
 import os
 
-from vault import TOKEN_RE
+from privacy_guard.vault import TOKEN_RE
 
 MODEL = os.environ.get("PRIVACY_GUARD_MODEL", "claude-sonnet-5-5")
 

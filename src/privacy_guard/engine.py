@@ -7,14 +7,16 @@ Actions per data type (set in policy.json), strongest wins for the whole prompt:
     BLOCK    - the prompt must not leave the company
 """
 import json
+import os
 import re
 from pathlib import Path
 
 from presidio_analyzer import AnalyzerEngine
 
-from vault import Vault
+from privacy_guard.vault import Vault
 
-POLICY_FILE = Path(__file__).with_name("policy.json")
+ROOT = Path(__file__).resolve().parents[2]
+POLICY_FILE = Path(os.environ.get("PRIVACY_GUARD_POLICY", ROOT / "config" / "policy.json"))
 ORDER = {"ALLOW": 0, "TOKENIZE": 1, "REDACT": 2, "BLOCK": 3}
 HAS_DIGIT = re.compile(r"\d")
 

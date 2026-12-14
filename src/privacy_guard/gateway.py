@@ -2,9 +2,7 @@
 
     employee prompt -> check + tokenize -> AI sees tokens only -> answer -> tokens restored -> employee
 """
-import ai_client
-import audit
-import engine
+from privacy_guard import ai_client, audit, engine
 
 
 def ask_ai(prompt: str, user: str = "demo-user", destination: str = "external-ai") -> dict:

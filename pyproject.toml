@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "privacy-guard"
+version = "0.2.0"
+description = "Protects sensitive data before it reaches external AI tools"
+authors = [{ name = "Agrima Sharma" }, { name = "Izzy" }]
+requires-python = ">=3.10"
+dependencies = [
+  "presidio-analyzer",
+  "presidio-anonymizer",
+  "anthropic",
+  "fastapi",
+  "uvicorn",
+  "streamlit",
+  "pandas",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
