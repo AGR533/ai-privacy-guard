@@ -17,7 +17,7 @@ Two product ideas are being tested. Customer interviews decide which one becomes
 docs/            Startup documentation, one topic per file (start with 01)
 interviews/      Interview note template; one file per interview
 prototype/       Starter code for both tracks
-research/        Target company list (Excel) and research material
+research/        Target company list (Excel) and the IBM Cost of a Data Breach Report 2026
 ```
 
 ## Documentation
@@ -35,6 +35,7 @@ research/        Target company list (Excel) and research material
 11. [IBM breach report 2026 summary](docs/11-ibm-breach-report-2026-summary.md)
 12. [Interview phase](docs/12-interview-phase.md)
 13. [Prototype build plan and deadlines](docs/13-prototype-build-plan.md)
+14. [Reddit feedback plan](docs/14-reddit-feedback.md)
 
 ## Quick start
 
@@ -47,6 +48,10 @@ Track A needs OWASP crAPI running locally: see `prototype/track-a-logic-tester/R
 Track B runs on its own with synthetic text (dashboard, API, accuracy test): see `prototype/track-b-data-gateway/README.md`.
 
 **Next deadline:** Fri 18 Dec 2026, repo on GitHub and both team members running the Track B demo. Full plan: [docs/13](docs/13-prototype-build-plan.md).
+
+## Keep this repository private
+
+It contains interview notes, target contacts and IBM's copyrighted report.
 
 ## Testing rules
 
