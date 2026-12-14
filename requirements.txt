@@ -2,4 +2,8 @@ httpx
 anthropic
 presidio-analyzer
 presidio-anonymizer
+fastapi
+uvicorn
 streamlit
+pandas
+pytest

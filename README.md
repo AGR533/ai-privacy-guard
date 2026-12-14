@@ -1,6 +1,6 @@
 # AI Privacy Guard
 
-AI security for companies that build and use AI. Early-stage startup project by Agrima Sharma (Berlin).
+AI security for companies that build and use AI. Early-stage startup project by Agrima Sharma and Izzy (Berlin).
 
 **Stage:** 1 of 4, problem discovery. 4 of 10 interviews done (Dec 2026).
 
@@ -34,6 +34,7 @@ research/        Target company list (Excel) and research material
 10. [Risks and next steps](docs/10-risks-and-next-steps.md)
 11. [IBM breach report 2026 summary](docs/11-ibm-breach-report-2026-summary.md)
 12. [Interview phase](docs/12-interview-phase.md)
+13. [Prototype build plan and deadlines](docs/13-prototype-build-plan.md)
 
 ## Quick start
 
@@ -43,7 +44,9 @@ pip install -r requirements.txt
 ```
 
 Track A needs OWASP crAPI running locally: see `prototype/track-a-logic-tester/README.md`.
-Track B runs on its own with synthetic text: see `prototype/track-b-data-gateway/README.md`.
+Track B runs on its own with synthetic text (dashboard, API, accuracy test): see `prototype/track-b-data-gateway/README.md`.
+
+**Next deadline:** Fri 18 Dec 2026, repo on GitHub and both team members running the Track B demo. Full plan: [docs/13](docs/13-prototype-build-plan.md).
 
 ## Testing rules
 

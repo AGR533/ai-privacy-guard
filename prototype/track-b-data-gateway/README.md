@@ -1,22 +1,50 @@
 # Track B: AI data protection gateway
 
-Finds sensitive data in a prompt, applies a company policy, and decides ALLOW, REDACT or BLOCK before the prompt reaches an AI service. Uses Microsoft Presidio and synthetic data only.
+Checks a prompt before it goes to an external AI tool. It finds sensitive data with Microsoft Presidio, applies the company policy in `policy.json`, and decides:
+
+- **ALLOW**: nothing sensitive
+- **REDACT**: sensitive values replaced with `[REDACTED]`
+- **BLOCK**: the prompt must not leave the company (card numbers, IBANs)
+
+Every decision goes to an audit log that stores no prompt text.
+
+Synthetic data only.
+
+## Setup (once)
 
 ```bash
-pip install presidio-analyzer presidio-anonymizer
+pip install -r ../../requirements.txt
 python -m spacy download en_core_web_lg
-python gateway.py
 ```
 
-Edit `POLICY` in `gateway.py` to change what is blocked or redacted.
+## Run
 
-## Next steps
+```bash
+streamlit run dashboard.py     # demo dashboard, opens in the browser
+uvicorn api:app --reload       # API at http://localhost:8000/docs
+python eval/evaluate.py        # accuracy on the labelled prompts
+pytest -q tests                # unit tests
+```
 
-1. Add a FastAPI endpoint `/check` that returns the decision.
-2. Log each decision (without the sensitive text) for an audit trail.
-3. Add a Streamlit page that shows decisions and counts.
-4. Measure detection accuracy and false positives on a set of synthetic prompts.
+## Files
 
-## Known false positive (first test, 14 Dec 2026)
+| File | What it does |
+| --- | --- |
+| `engine.py` | Detects sensitive data, applies policy, returns the decision |
+| `policy.json` | Company rules: action per data type, confidence cut-offs, allowed business terms |
+| `audit.py` | Logs each decision with a fingerprint, never the text |
+| `api.py` | FastAPI endpoints `/check`, `/audit`, `/health` |
+| `dashboard.py` | Streamlit demo |
+| `eval/prompts.jsonl` | Labelled synthetic prompts (expected decision) |
+| `eval/evaluate.py` | Accuracy, false alarms and leaks |
+| `tests/test_engine.py` | Unit tests |
 
-"Summarise our Q3 product roadmap" is redacted because Presidio reads "Q3" as a location. This is exactly the false-positive problem to measure and fix: try a higher `score_threshold`, a German model, or an allow-list for business terms.
+## Results (14 Dec 2026)
+
+21 prompts: 90% correct, **0 leaks**, 2 false alarms out of 8 safe prompts.
+
+Fixed so far:
+- "Q3" was read as a place: business terms now go in `allow_list`.
+- German phone numbers slipped through (score 0.4): phone numbers now have their own cut-off in `min_scores`.
+
+Open: vague time words ("weekly", "a week") are redacted as dates. See `docs/13-prototype-build-plan.md`.

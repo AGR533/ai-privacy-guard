@@ -1,0 +1,30 @@
+{
+  "score_threshold": 0.6,
+  "default_action": "ALLOW",
+  "allow_list": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "MVP",
+    "API",
+    "CTO",
+    "CISO",
+    "GDPR"
+  ],
+  "rules": {
+    "CREDIT_CARD": "BLOCK",
+    "IBAN_CODE": "BLOCK",
+    "CRYPTO": "BLOCK",
+    "US_SSN": "BLOCK",
+    "PERSON": "REDACT",
+    "EMAIL_ADDRESS": "REDACT",
+    "PHONE_NUMBER": "REDACT",
+    "LOCATION": "REDACT",
+    "DATE_TIME": "REDACT",
+    "IP_ADDRESS": "REDACT"
+  },
+  "min_scores": {
+    "PHONE_NUMBER": 0.4
+  }
+}
