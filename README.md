@@ -15,13 +15,13 @@ ai-privacy-guard/
 ├── src/privacy_guard/     The gateway package: engine, token vault, AI client, round trip, audit log
 ├── apps/                  Streamlit demo (dashboard.py) and FastAPI service (api.py)
 ├── config/                policy.json: company rules per data type
-├── eval/                  Labelled synthetic prompts and the accuracy script
+├── eval/                  Accuracy script; labelled prompts in eval/prompts/ (one file per person)
 ├── tests/                 Unit tests
 ├── experiments/           Track A: business-logic tester against OWASP crAPI (paused)
 ├── docs/                  Startup documentation, grouped by topic (start with docs/README.md)
 ├── research/              Target company list (Excel) and the IBM breach report 2026
 ├── interviews/            Interview note template; one file per interview
-└── logs/                  Audit log written at runtime (not committed)
+├── logs/                  Audit log written at runtime (not committed)
 ```
 
 ## Quick start
@@ -50,6 +50,10 @@ See [docs/README.md](docs/README.md). Key ones:
 [04 Track B solution](docs/startup/04-solution-track-b-ai-data-protection-gateway.md) ·
 [12 Interview phase](docs/validation/12-interview-phase.md) ·
 [13 Build plan and deadlines](docs/plan/13-prototype-build-plan.md)
+
+## Working together
+
+Branches, folder ownership and the pull-request workflow are in [CONTRIBUTING.md](CONTRIBUTING.md). Nobody pushes straight to `main`.
 
 ## Keep this repository private
 

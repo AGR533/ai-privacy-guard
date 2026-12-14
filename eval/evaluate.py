@@ -2,7 +2,7 @@
 
 Labels: ALLOW (safe), PROTECT (must be tokenized or redacted), BLOCK (must not leave).
 Run from the repo root:  python eval/evaluate.py
-Add more rows to eval/prompts.jsonl to make the test stronger (goal: 100+).
+Add prompts as new .jsonl files in eval/prompts/ (goal: 100+). One file per person or topic avoids merge conflicts.
 """
 import json
 from collections import Counter
@@ -11,7 +11,10 @@ from pathlib import Path
 from privacy_guard import engine
 
 GROUP = {"ALLOW": "ALLOW", "TOKENIZE": "PROTECT", "REDACT": "PROTECT", "BLOCK": "BLOCK"}
-rows = [json.loads(l) for l in Path(__file__).with_name("prompts.jsonl").read_text().splitlines() if l.strip()]
+# Every .jsonl file in eval/prompts/ is used, so each person can add their own file without conflicts.
+rows = [json.loads(l)
+        for f in sorted((Path(__file__).parent / "prompts").glob("*.jsonl"))
+        for l in f.read_text().splitlines() if l.strip()]
 policy = engine.load_policy()
 
 correct, confusion, misses = 0, Counter(), []
