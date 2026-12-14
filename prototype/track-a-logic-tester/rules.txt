@@ -1,0 +1,7 @@
+1. A user can only see their own vehicle's location.
+2. A user can only read their own mechanic reports.
+3. A coupon can be used only once per user.
+4. A refund can never be more than the amount paid.
+5. An order quantity must be a positive number.
+6. A normal user cannot change an order's status to "returned" without a real return.
+7. Only the account owner can change their email address.
