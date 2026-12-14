@@ -6,16 +6,16 @@
 {"prompt": "Give me five ideas for a team offsite.", "expected": "ALLOW"}
 {"prompt": "Rewrite this paragraph to sound more professional: the release slipped by a week.", "expected": "ALLOW"}
 {"prompt": "What are common causes of slow SQL queries?", "expected": "ALLOW"}
-{"prompt": "Patient Maria Schmidt, born 3 May 1980, has high blood pressure. Write a follow-up letter.", "expected": "REDACT"}
-{"prompt": "Send a reminder to jonas.weber@example.com about the unpaid invoice.", "expected": "REDACT"}
-{"prompt": "Call Anna Becker on +49 151 23456789 to confirm the appointment.", "expected": "REDACT"}
-{"prompt": "Summarise the complaint from customer Lukas Hoffmann in Hamburg.", "expected": "REDACT"}
-{"prompt": "Our employee Sarah Klein asked for parental leave starting 1 March 2027. Draft a reply.", "expected": "REDACT"}
-{"prompt": "The login attempts came from 192.168.10.45. Explain what to check.", "expected": "REDACT"}
-{"prompt": "Write a CV summary for Tom Fischer, a backend engineer in Munich.", "expected": "REDACT"}
-{"prompt": "Reply to mia.wagner@example.com and say the package arrives on 12 January.", "expected": "REDACT"}
+{"prompt": "Patient Maria Schmidt, born 3 May 1980, has high blood pressure. Write a follow-up letter.", "expected": "PROTECT"}
+{"prompt": "Send a reminder to jonas.weber@example.com about the unpaid invoice.", "expected": "PROTECT"}
+{"prompt": "Call Anna Becker on +49 151 23456789 to confirm the appointment.", "expected": "PROTECT"}
+{"prompt": "Summarise the complaint from customer Lukas Hoffmann in Hamburg.", "expected": "PROTECT"}
+{"prompt": "Our employee Sarah Klein asked for parental leave starting 1 March 2027. Draft a reply.", "expected": "PROTECT"}
+{"prompt": "The login attempts came from 192.168.10.45. Explain what to check.", "expected": "PROTECT"}
+{"prompt": "Write a CV summary for Tom Fischer, a backend engineer in Munich.", "expected": "PROTECT"}
+{"prompt": "Reply to mia.wagner@example.com and say the package arrives on 12 January.", "expected": "PROTECT"}
 {"prompt": "Refund the customer to card 4111 1111 1111 1111 today.", "expected": "BLOCK"}
 {"prompt": "Transfer 500 euro to IBAN DE89 3704 0044 0532 0130 00 for supplier payment.", "expected": "BLOCK"}
 {"prompt": "Check why payment with card 5555 5555 5555 4444 failed.", "expected": "BLOCK"}
 {"prompt": "Our backup IBAN is GB82 WEST 1234 5698 7654 32, add it to the payment email.", "expected": "BLOCK"}
-{"prompt": "Please ring the supplier back on +49 151 23456789 tomorrow.", "expected": "REDACT"}
+{"prompt": "Please ring the supplier back on +49 151 23456789 tomorrow.", "expected": "PROTECT"}

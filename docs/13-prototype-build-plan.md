@@ -4,7 +4,7 @@
 
 **Last updated:** 14 Dec 2026 · Team: Agrima Sharma, Izzy
 
-The Track B gateway prototype runs today. It reaches 90% correct decisions on 21 synthetic prompts, with 0 leaks of sensitive data. The next deadline is **Fri 18 Dec 2026**: both team members run it locally and the code is on GitHub.
+The Track B gateway prototype runs today. It swaps names, emails and phone numbers for keyed tokens before a prompt reaches the AI and restores them in the answer. It reaches 100% correct decisions on 21 synthetic prompts, with 0 leaks and 0 false alarms. The next deadline is **Fri 18 Dec 2026**: both team members run it locally and the code is on GitHub.
 
 Assumption: about 10 hours a week each next to studies, with a lighter holiday period (22 Dec – 4 Jan). Interviews still decide the final track on 18 Jan 2027.
 
@@ -13,15 +13,18 @@ Assumption: about 10 hours a week each next to studies, with a lighter holiday p
 | Part | File | Status |
 | --- | --- | --- |
 | Detection + policy engine | `engine.py`, `policy.json` | Working |
+| Keyed tokenization and restore (HMAC vault) | `vault.py`, `gateway.py` | Working |
+| AI connection (Claude, or mock without a key) | `ai_client.py` | Working; real key not tested yet |
 | Audit log (no prompt text stored) | `audit.py` | Working |
-| HTTP API: `/check`, `/audit`, `/health` | `api.py` | Working |
+| HTTP API: `/check`, `/chat`, `/audit`, `/health` | `api.py` | Working |
 | Demo dashboard | `dashboard.py` | Working |
-| Accuracy test (21 prompts) | `eval/evaluate.py` | 90% correct, 0 leaks, 2 false alarms |
-| Unit tests | `tests/test_engine.py` | 5 of 5 pass |
+| Accuracy test (21 prompts) | `eval/evaluate.py` | 100% correct, 0 leaks, 0 false alarms |
+| Unit tests | `tests/test_engine.py` | 7 of 7 pass |
 
 **Known issues**
 
-- Vague time words such as "weekly" or "a week" are treated as dates and redacted (2 false alarms).
+- The test set is small (21 prompts); real accuracy is only known after 100+.
+- Not yet tested with a real AI key: check the AI keeps every token unchanged.
 - English only; German prompts are not tested yet.
 - Phone numbers score low in Presidio, so they have their own lower cut-off in `policy.json`.
 
@@ -44,7 +47,7 @@ Assumption: about 10 hours a week each next to studies, with a lighter holiday p
 | Run dashboard, API and tests on own laptop | Agrima, Izzy | 18 Dec |
 | Show the dashboard to Prof. Ahmed and ask which track is stronger | Agrima | 18 Dec |
 | Write 80 more labelled test prompts (20 in German) | Izzy | 8 Jan |
-| Fix the "weekly / a week" false alarms | Agrima | 8 Jan |
+| Test the round trip with a real Claude API key; check tokens survive | Agrima | 8 Jan |
 | Add a German language model and test German prompts | Izzy | 8 Jan |
 | Record the 2-minute demo video | Agrima | 15 Jan |
 | Use the demo in interviews 7–10 | Agrima | 15 Jan |

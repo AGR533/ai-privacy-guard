@@ -1,49 +1,57 @@
 """Demo dashboard. Run:  streamlit run dashboard.py"""
+import os
+
 import pandas as pd
 import streamlit as st
 
 import audit
-import engine
+import gateway
 
 st.set_page_config(page_title="AI Privacy Guard", layout="wide")
 st.title("AI Privacy Guard: data gateway demo")
-st.caption("Synthetic data only. Checks a prompt before it is sent to an external AI tool.")
+st.caption("Synthetic data only. Sensitive values are swapped for keyed tokens before the prompt "
+           "leaves the company, and restored in the AI's answer.")
+if not os.environ.get("ANTHROPIC_API_KEY"):
+    st.info("Using a mock AI answer. Set ANTHROPIC_API_KEY to send the protected prompt to Claude.")
 
-left, right = st.columns([3, 2])
+prompt = st.text_area(
+    "1. What the employee types",
+    "Write a short follow-up email to Maria Schmidt (maria@example.com, +49 151 23456789) "
+    "about her appointment on 3 May 2027.",
+    height=110,
+)
 
-with left:
-    prompt = st.text_area(
-        "Prompt an employee wants to send to an AI tool",
-        "Patient Maria Schmidt, born 3 May 1980, email maria@example.com, has high blood pressure. "
-        "Write a friendly follow-up letter.",
-        height=140,
-    )
-    if st.button("Check prompt", type="primary"):
-        result = engine.check(prompt)
-        audit.record(prompt, result)
-        colour = {"ALLOW": "green", "REDACT": "orange", "BLOCK": "red"}[result["decision"]]
-        st.markdown(f"### Decision: :{colour}[{result['decision']}]")
-        st.write("Sensitive data found:", ", ".join(result["found"]) or "none")
-        if result["reasons"]:
-            st.write("Rules applied:", "; ".join(result["reasons"]))
-        if result["text_sent_to_ai"] is None:
-            st.error("Nothing is sent to the AI tool.")
-        else:
-            st.text_area("What the AI tool receives", result["text_sent_to_ai"], height=120)
+if st.button("Send safely to AI", type="primary"):
+    r = gateway.ask_ai(prompt)
+    colour = {"ALLOW": "green", "TOKENIZE": "blue", "REDACT": "orange", "BLOCK": "red"}[r["decision"]]
+    st.markdown(f"### Decision: :{colour}[{r['decision']}]")
+    st.write("Found:", ", ".join(r["found"]) or "nothing sensitive",
+             "  |  Rules:", "; ".join(r["reasons"]) or "none")
 
-with right:
-    st.subheader("Audit log")
-    rows = audit.read_all()
-    if rows:
-        df = pd.DataFrame(rows)
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Allowed", int((df.decision == "ALLOW").sum()))
-        c2.metric("Redacted", int((df.decision == "REDACT").sum()))
-        c3.metric("Blocked", int((df.decision == "BLOCK").sum()))
-        st.dataframe(df[["time", "user", "decision", "found", "prompt_length"]].iloc[::-1],
-                     use_container_width=True, hide_index=True)
+    if r["decision"] == "BLOCK":
+        st.error("Blocked. Nothing was sent to the AI tool.")
     else:
-        st.info("No checks yet.")
+        a, b, c = st.columns(3)
+        a.markdown("**2. What the AI receives**")
+        a.code(r["text_sent_to_ai"], language=None)
+        b.markdown("**3. What the AI answers (tokens only)**")
+        b.code(r["ai_raw_answer"], language=None)
+        c.markdown("**4. What the employee sees (restored)**")
+        c.code(r["answer_for_employee"], language=None)
+
+st.divider()
+st.subheader("Audit log")
+rows = audit.read_all()
+if rows:
+    df = pd.DataFrame(rows)
+    cols = st.columns(4)
+    for col, d in zip(cols, ["ALLOW", "TOKENIZE", "REDACT", "BLOCK"]):
+        col.metric(d.title(), int((df.decision == d).sum()))
+    show = [c for c in ["time", "user", "decision", "found", "values_tokenized", "prompt_length"] if c in df]
+    st.dataframe(df[show].iloc[::-1], use_container_width=True, hide_index=True)
+else:
+    st.caption("No requests yet.")
 
 with st.expander("Company policy (policy.json)"):
+    import engine
     st.json(engine.load_policy())

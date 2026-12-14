@@ -1,60 +1,82 @@
 """Core of the AI data protection gateway: detect sensitive data, apply policy, decide.
 
-Decisions:
-    ALLOW  - nothing sensitive, prompt can go to the AI service as it is
-    REDACT - sensitive values are replaced with placeholders first
-    BLOCK  - the prompt must not leave the company
+Actions per data type (set in policy.json), strongest wins for the whole prompt:
+    ALLOW    - not sensitive, leave as it is
+    TOKENIZE - swap for a keyed token; the real value is restored in the AI's answer
+    REDACT   - replace with [REDACTED]; never restored
+    BLOCK    - the prompt must not leave the company
 """
 import json
+import re
 from pathlib import Path
 
 from presidio_analyzer import AnalyzerEngine
-from presidio_anonymizer import AnonymizerEngine
-from presidio_anonymizer.entities import OperatorConfig
+
+from vault import Vault
 
 POLICY_FILE = Path(__file__).with_name("policy.json")
-ORDER = {"ALLOW": 0, "REDACT": 1, "BLOCK": 2}
+ORDER = {"ALLOW": 0, "TOKENIZE": 1, "REDACT": 2, "BLOCK": 3}
+HAS_DIGIT = re.compile(r"\d")
 
 _analyzer = AnalyzerEngine()
-_anonymizer = AnonymizerEngine()
 
 
 def load_policy(path: Path = POLICY_FILE) -> dict:
     return json.loads(path.read_text())
 
 
-def check(prompt: str, policy: dict | None = None) -> dict:
-    policy = policy or load_policy()
+def _detect(prompt: str, policy: dict) -> list:
     min_scores = policy.get("min_scores", {})
     lowest = min([policy["score_threshold"], *min_scores.values()])
-    findings = [
-        f for f in _analyzer.analyze(
-            text=prompt, language="en", score_threshold=lowest, allow_list=policy["allow_list"])
-        # Each data type can have its own confidence cut-off (e.g. phone numbers score low).
-        if f.score >= min_scores.get(f.entity_type, policy["score_threshold"])
-    ]
+    raw = _analyzer.analyze(text=prompt, language="en", score_threshold=lowest,
+                            allow_list=policy["allow_list"])
+    kept = []
+    for f in raw:
+        if f.score < min_scores.get(f.entity_type, policy["score_threshold"]):
+            continue
+        # Vague time words ("weekly", "a week") are not personal data; real dates have digits.
+        if f.entity_type in policy.get("require_digit", []) and not HAS_DIGIT.search(prompt[f.start:f.end]):
+            continue
+        kept.append(f)
+    # Drop overlapping findings: keep the longest, then the most confident.
+    kept.sort(key=lambda f: (f.start, -(f.end - f.start), -f.score))
+    result, last_end = [], -1
+    for f in kept:
+        if f.start >= last_end:
+            result.append(f)
+            last_end = f.end
+    return result
 
-    decision, reasons = "ALLOW", []
+
+def check(prompt: str, policy: dict | None = None) -> dict:
+    policy = policy or load_policy()
+    findings = _detect(prompt, policy)
+    vault = Vault()
+
+    decision, reasons = "ALLOW", set()
     for f in findings:
         action = policy["rules"].get(f.entity_type, policy["default_action"])
         if action != "ALLOW":
-            reasons.append(f"{f.entity_type} -> {action}")
+            reasons.add(f"{f.entity_type} -> {action}")
         if ORDER[action] > ORDER[decision]:
             decision = action
 
-    text_out = prompt
-    if decision == "REDACT":
-        to_hide = [f for f in findings
-                   if policy["rules"].get(f.entity_type, policy["default_action"]) != "ALLOW"]
-        text_out = _anonymizer.anonymize(
-            text=prompt,
-            analyzer_results=to_hide,
-            operators={"DEFAULT": OperatorConfig("replace", {"new_value": "[REDACTED]"})},
-        ).text
+    if decision == "BLOCK":
+        outgoing = None
+    else:
+        outgoing = prompt
+        for f in sorted(findings, key=lambda f: f.start, reverse=True):
+            action = policy["rules"].get(f.entity_type, policy["default_action"])
+            value = prompt[f.start:f.end]
+            if action == "TOKENIZE":
+                outgoing = outgoing[:f.start] + vault.tokenize(f.entity_type, value) + outgoing[f.end:]
+            elif action == "REDACT":
+                outgoing = outgoing[:f.start] + "[REDACTED]" + outgoing[f.end:]
 
     return {
         "decision": decision,
         "found": sorted({f.entity_type for f in findings}),
-        "reasons": sorted(set(reasons)),
-        "text_sent_to_ai": None if decision == "BLOCK" else text_out,
+        "reasons": sorted(reasons),
+        "text_sent_to_ai": outgoing,
+        "vault": vault,
     }
